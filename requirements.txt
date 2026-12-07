@@ -1,7 +1,12 @@
-streamlit
+streamlit>=1.50.0
+pandas
+numpy
 plotly
 networkx
-scikit-learn
-matplotlib
-seaborn
-shap
+
+# Optional dependencies (only needed locally to retrain via run_pipeline.py):
+# torch
+# scikit-learn
+# matplotlib
+# seaborn
+# shap

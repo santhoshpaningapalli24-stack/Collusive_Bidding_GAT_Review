@@ -9,7 +9,6 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 from collections import defaultdict
-import torch
 
 class ProcurementGraphBuilder:
     def __init__(self, bidders_df, tenders_df, bids_df, ground_truth_df=None):
@@ -258,6 +257,8 @@ class ProcurementGraphBuilder:
         """
         if self.G_cobid is None:
             self.build_cobidding_graph()
+
+        import torch
 
         bidders = list(self.bidder_features_df["bidder_id"])
         self.bidder_id_to_idx = {b: i for i, b in enumerate(bidders)}
