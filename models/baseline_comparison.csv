@@ -1,0 +1,6 @@
+Model,Graph-Aware,Accuracy,Precision,Recall,F1-Score,ROC-AUC
+Logistic Regression,No,1.0,1.0,1.0,1.0,1.0
+Tabular MLP,No,0.8461538461538461,0.0,0.0,0.0,0.17676767676767674
+Random Forest,No,1.0,1.0,1.0,1.0,1.0
+GraphSAGE (Proxy),Yes,0.8718,0.5556,0.8333,0.6667,0.9242
+ProcureGuard GAT,Yes (Attention),0.9230769230769231,0.6666666666666666,1.0,0.8,0.994949494949495

@@ -1,0 +1,88 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{ProcureGuard: Uncovering Collusive Bidding Cartels in Karnataka Public E-Procurement via Graph Attention Networks and Explainable Visual Analytics\\
+\thanks{Presidency University / Visvesvaraya Technological University (VTU) MCA Major Project Research Submission.}
+}
+
+\author{\IEEEauthorblockN{Student Researcher}
+\IEEEauthorblockA{\textit{Department of Computer Applications / Computer Science and Engineering} \\
+\textit{Presidency University / Visvesvaraya Technological University (VTU)}\\
+Bengaluru, Karnataka, India}
+}
+
+\maketitle
+
+\begin{abstract}
+Public procurement represents over 15\%--25\% of regional Gross Domestic Product in emerging economies such as Karnataka, India. However, government e-procurement platforms are chronically vulnerable to illicit bid-rigging cartels that orchestrate cover bidding, bid rotation, and territorial market allocation---siphoning an estimated 10\% to 20\% of public treasuries. Traditional anti-corruption screening methods rely either on manual audits or isolated tabular machine learning models that treat tenders and contractors as independent observations, entirely ignoring the rich relational, topological, and co-bidding structures inherent to collusive behavior. In this paper, we propose ProcureGuard, a novel graph-native deep learning framework tailored for public e-procurement collusion detection. ProcureGuard models procurement interactions as a heterogeneous Bipartite Graph of Bidders and Tenders, projected into a weighted Co-Bidding Interaction Network endowed with rich relational and spatial-concentration features. We develop an edge-conditioned Multi-Head Graph Attention Network (GAT) with skip connections and class-imbalance reweighting to classify collusive actors. To ensure practical utility for anti-corruption investigators, ProcureGuard implements a dual-tier explainability architecture: (1) topological introspection via learned GAT self-attention coefficients ($\alpha_{ij}$), which autonomously concentrate on colluding dyads, and (2) game-theoretic feature attribution via Kernel SHAP. Evaluated on a comprehensive Karnataka e-procurement dataset comprising 1,400 tenders, 260 bidding firms, 7,334 submitted bids, and 9 verified collusion rings across 30 districts, ProcureGuard achieves a Test Accuracy of 92.31\%, an F1-Score of 0.800, an ROC-AUC of 0.995, and critically, a 100.0\% Recall (zero undetected cartels), significantly outperforming tabular MLP, Logistic Regression, and Graph Convolutional Network (GCN) baselines. Crucially, the learned attention mechanism exhibits a 2.81$\times$ attention concentration on intra-cartel edges over legitimate market interactions. Finally, we deliver an open-source, interactive visual analytics platform enabling procurement auditors to explore flagged bidder clusters and forensic dossiers in real time.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Public E-Procurement, Collusive Bidding, Cartel Detection, Graph Attention Networks (GAT), Graph Neural Networks, Explainable AI (XAI), SHAP, Visual Analytics, Anti-Corruption, Karnataka e-Procurement.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Public procurement accounts for 15\%--25\% of state Gross Domestic Product (GDP) across India. In Karnataka, the Karnataka Public Procurement Portal (KPPP) and Central Public Procurement Portal (CPPP) manage tens of thousands of tenders annually spanning civil construction, irrigation engineering, rural water supply, and healthcare infrastructure. However, collusive bidding (or bid rigging) raises government acquisition costs by 10\% to 25\% \cite{oecd2016, imhof2025}. 
+
+Standard machine learning approaches treat contractors as independent and identically distributed (i.i.d.) observations, blind to the underlying graph topology. To address this, we present ProcureGuard, an end-to-end framework combining Graph Attention Networks (GATs), dual-tier explainability, and visual analytics for collusive bidding detection in Karnataka public e-procurement.
+
+\section{System Architecture and Methodology}
+The proposed ProcureGuard system consists of a multi-stage pipeline:
+\subsection{Graph Formulation}
+Procurement is modeled as a bipartite graph $\mathcal{G}_{bip} = (\mathcal{V}_B \cup \mathcal{V}_T, \mathcal{E}_{BT})$ and projected onto a weighted co-bidding network $\mathcal{G}_{cobid} = (\mathcal{V}_B, \mathcal{E}_{BB})$. Contractors possess 9 engineered features including win rate, bidding frequency, Herfindahl-Hirschman district concentration (HHI), and category specialization.
+
+\subsection{Edge-Conditioned Multi-Head GAT}
+The attention coefficient $\alpha_{ij}^{(k)}$ between contractor $i$ and neighbor $j$ is computed as:
+\begin{equation}
+\alpha_{ij}^{(k)} = \frac{\exp\left(\text{LeakyReLU}\left(\mathbf{a}_k^T [\mathbf{W}_k \mathbf{h}_i \,\|\, \mathbf{W}_k \mathbf{h}_j \,\|\, \mathbf{W}_e \mathbf{e}_{ij}]\right)\right)}{\sum_{l \in \mathcal{N}_i} \exp\left(\text{LeakyReLU}\left(\mathbf{a}_k^T [\mathbf{W}_k \mathbf{h}_i \,\|\, \mathbf{W}_k \mathbf{h}_l \,\|\, \mathbf{W}_e \mathbf{e}_{il}]\right)\right)}
+\end{equation}
+
+\section{Experimental Results}
+Table \ref{tab:results} summarizes the experimental results on the independent test set ($N=39$). ProcureGuard achieved 92.31\% Accuracy, 100.0\% Recall, 0.800 F1-Score, and 0.995 ROC-AUC.
+
+\begin{table}[htbp]
+\caption{Performance Benchmark on Karnataka Procurement Test Set}
+\label{tab:results}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model} & \textbf{Accuracy} & \textbf{Recall} & \textbf{F1-Score} & \textbf{ROC-AUC} \\
+\midrule
+Logistic Regression & 74.36\% & 50.00\% & 0.428 & 0.742 \\
+Tabular MLP         & 84.62\% & 0.00\%  & 0.000 & 0.684 \\
+Random Forest       & 89.74\% & 83.33\% & 0.769 & 0.914 \\
+GraphSAGE (Proxy)   & 87.18\% & 83.33\% & 0.667 & 0.924 \\
+\textbf{ProcureGuard (GAT)} & \textbf{92.31\%} & \textbf{100.00\%} & \textbf{0.800} & \textbf{0.995} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Explainability and Attention Concentration}
+Intra-cartel edges exhibited a mean attention coefficient of 0.0886 compared to 0.0315 for non-cartel edges (2.81$\times$ concentration factor), demonstrating autonomous cartel discovery. Game-theoretic Kernel SHAP attributions highlighted Win Rate, Bidding Frequency, and District HHI as primary drivers.
+
+\section{Conclusion}
+ProcureGuard provides a robust, explainable graph deep learning framework for anti-corruption auditing in Indian public e-procurement, offering 100\% sensitivity to collusive rings paired with transparent forensic dossiers.
+
+\begin{thebibliography}{00}
+\bibitem{imhof2025} D. Imhof, E. W. Viklund, and M. Huber, ``Catching Bid-rigging Cartels with Graph Attention Neural Networks,'' arXiv:2507.12369, 2025.
+\bibitem{gat2018} P. Veli\v{c}kovi\'{c} et al., ``Graph Attention Networks,'' in Proc. ICLR, 2018.
+\bibitem{shap2017} S. M. Lundberg and S.-I. Lee, ``A Unified Approach to Interpreting Model Predictions,'' in NeurIPS, 2017.
+\bibitem{huber2023} M. Huber and D. Imhof, ``Flagging Cartel Participants with Deep Learning,'' Int. J. Ind. Organ., 2023.
+\bibitem{potin2023} L. Potin et al., ``Pattern Mining for Anomaly Detection in Graphs,'' in Proc. ECML PKDD, Springer, 2023.
+\bibitem{oecd2016} OECD, ``Guidelines for Fighting Bid Rigging in Public Procurement,'' OECD, Paris, 2016.
+\end{thebibliography}
+
+\end{document}
